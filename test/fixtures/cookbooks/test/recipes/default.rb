@@ -7,6 +7,16 @@ if platform?('centos') && node['platform_version'].to_i >= 10
   node.default['yum']['epel-next']['enabled'] = false
 end
 
+# Bullseye packages have moved from the live security mirror to the archive.
+if platform?('debian') && node['platform_version'].to_i == 11
+  file '/etc/apt/sources.list' do
+    content <<~SOURCES
+      deb http://archive.debian.org/debian bullseye main
+      deb http://archive.debian.org/debian-security bullseye-security main
+    SOURCES
+  end
+end
+
 apt_update
 
 apt_package 'sudo' if platform_family?('debian')
