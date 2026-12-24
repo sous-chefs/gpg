@@ -36,3 +36,15 @@
 - `:export` Exports a key file
 - `:delete_keys`
 - `:delete_secret_keys`
+
+### Importing public keys
+
+Specify exactly one source. Local `key_file` imports accept one public primary
+key and its subkeys. Set `key_fingerprint` to check its identity before import.
+A `keyserver` always requires a full primary fingerprint (40 or 64 hexadecimal
+digits). Short key IDs are rejected. Only missing remote keys need `dirmngr`.
+
+With `override_default_keyring true`, specify an absolute `pubring_file` and
+a GnuPG home without keyboxd. The resource checks that the primary key is
+present in the selected keyring after importing. An existing key is left
+unchanged. The account must be able to read the source and write its keyring.

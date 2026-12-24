@@ -132,21 +132,21 @@ action :generate do
 end
 
 action :import do
-  package 'dirmngr'
-
-  cmd = if new_resource.keyserver
-          "#{gpg_cmd} --keyserver #{Shellwords.escape(new_resource.keyserver)} --recv-keys #{Shellwords.escape(new_resource.key_fingerprint)}"
-        else
-          "#{gpg_cmd} --import #{Shellwords.escape(new_resource.key_file)}"
-        end
-
-  key_fingerprint = new_resource.key_fingerprint || key_file_fingerprint(new_resource)
-
-  execute "gpg2: Import key #{key_fingerprint}" do
-    command cmd
-    user new_resource.user
+  importer = Gpg::Import.new(new_resource)
+  directory new_resource.home_dir do
+    owner new_resource.user
     group new_resource.group
-    not_if { key_exists(new_resource, key_fingerprint) }
+    mode '0700'
+    action :create
+    not_if { ::Dir.exist?(new_resource.home_dir) }
+  end
+
+  importer.inspect_file if new_resource.key_file
+  unless importer.installed?
+    package 'dirmngr' if new_resource.keyserver
+    converge_by("Import public key #{importer.fingerprint}") do
+      importer.install
+    end
   end
 end
 
