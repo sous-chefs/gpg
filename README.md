@@ -35,6 +35,7 @@ For further detail please see the documentation for each resource, or the test c
 
 - [gpg_install](https://github.com/sous-chefs/gpg/blob/master/documentation/resource/install.md)
 - [gpg_key](https://github.com/sous-chefs/gpg/blob/master/documentation/resource/key.md)
+- [gpg_verify](documentation/resource/verify.md)
 - [Test Cookbook](https://github.com/sous-chefs/gpg/blob/master/test/fixtures/cookbooks/test/recipes)
 
 ## Contributors
