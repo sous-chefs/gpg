@@ -29,6 +29,33 @@
 
 <!-- markdownlint-enable MD060 -->
 
+## Exporting public keys
+
+Select a full primary `key_fingerprint` or an unambiguous `name_real`.
+The resource checks the exported fingerprint before publishing the file
+with Chef's atomic file updates. Symlinks and non-regular files are rejected.
+Use a directory controlled by the administrator and create it before export.
+
+```ruby
+gpg_key 'release key' do
+  user 'release'
+  key_fingerprint node['release']['fingerprint']
+  key_file '/etc/keys/release.gpg'
+  armor false
+  refresh_export true
+  export_owner 'root'
+  export_group 'release'
+  export_mode '0640'
+  action :export
+end
+```
+
+ASCII armour is the default. Set `armor false` for binary output. New files
+default to the exporting account and group with mode `0644`. Existing files
+retain their content unless `refresh_export true` is set. Explicit ownership
+or mode settings apply even without refresh. Refresh manages both the content
+and these attributes, using the defaults for unspecified attributes.
+
 ## Actions
 
 - `:generate` (default)

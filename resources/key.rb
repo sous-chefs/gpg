@@ -78,6 +78,12 @@ property :batch, [true, false],
 property :keyserver, String,
          description: 'Keyserver to receive keys from'
 
+property :armor, [true, false], default: true
+property :refresh_export, [true, false], default: false
+property :export_owner, String
+property :export_group, String
+property :export_mode, String, regex: /\A0?[0-7]{3}\z/
+
 action :generate do
   key_fingerprint = new_resource.key_fingerprint || get_fingerprint(new_resource)
 
@@ -151,11 +157,22 @@ action :import do
 end
 
 action :export do
-  execute 'gpg2: export key' do
-    command "#{gpg_cmd} --export -a #{Shellwords.escape(new_resource.name_real)} > #{Shellwords.escape(new_resource.key_file)}"
-    user new_resource.user
-    group new_resource.group
-    not_if { ::File.exist?(new_resource.key_file) }
+  path = new_resource.key_file
+  raise ArgumentError, 'Provide a key_file destination for export' if path.to_s.strip.empty?
+  raise ArgumentError, 'Expected a regular export file' if ::File.symlink?(path) || (::File.exist?(path) && !::File.file?(path))
+
+  existing = ::File.exist?(path)
+  publish = !existing || new_resource.refresh_export
+  data = Gpg::Export.new(new_resource).content if publish
+  if publish || new_resource.export_owner || new_resource.export_group || new_resource.export_mode
+    file path do
+      content data if publish
+      owner(new_resource.export_owner || new_resource.user) if publish || new_resource.export_owner
+      group(new_resource.export_group || new_resource.group) if publish || new_resource.export_group
+      mode(new_resource.export_mode || '0644') if publish || new_resource.export_mode
+      atomic_update true
+      backup false
+    end
   end
 end
 
