@@ -2,6 +2,23 @@
 
 This file is used to list changes made in each version of the gpg cookbook.
 
+## [3.0.0](https://github.com/sous-chefs/gpg/compare/v2.1.1...v3.0.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* Use a full primary fingerprint for keyservers and one public primary key per file. Provide an absolute public keyring path and disable keyboxd for custom keyrings.
+
+### Features
+
+* manage public GPG exports with verified atomic updates ([#116](https://github.com/sous-chefs/gpg/issues/116)) ([579f1a2](https://github.com/sous-chefs/gpg/commit/579f1a2e9b2df8f45d7e3f1ba71fae6e8d994792))
+* verify signed releases against approved GPG signers ([#115](https://github.com/sous-chefs/gpg/issues/115)) ([db95814](https://github.com/sous-chefs/gpg/commit/db9581444d16a06c2fddf51c4f01d96c6b9d46f2))
+
+
+### Bug Fixes
+
+* validate GPG import sources and check primary fingerprints ([#114](https://github.com/sous-chefs/gpg/issues/114)) ([fc48685](https://github.com/sous-chefs/gpg/commit/fc48685cde4500546320347230264a93aaddce53))
+
 ## [2.1.1](https://github.com/sous-chefs/gpg/compare/v2.1.0...v2.1.1) (2025-10-20)
 
 
